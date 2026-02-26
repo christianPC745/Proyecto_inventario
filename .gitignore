@@ -1,0 +1,17 @@
+# Entorno virtual (Pesado y específico de tu PC)
+venv/
+env/
+__pycache__/
+*.pyc
+
+# Base de datos local (Portabilidad: el receptor debe crear su propia data)
+*.db
+*.sqlite3
+
+# Archivos de configuración de editores (VS Code / PyCharm)
+.vscode/
+.idea/
+
+# Archivos temporales de sistema
+.DS_Store
+Thumbs.db
