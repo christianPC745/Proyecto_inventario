@@ -1,12 +1,21 @@
+import os
 from sqlalchemy import create_engine, Column, Integer, String, Float, ForeignKey
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
-# El archivo de la base de datos se creará en la raíz del proyecto
-SQLALCHEMY_DATABASE_URL = "sqlite:///./inventario.db"
+# Capturamos la URL desde las variables de entorno que configuramos en Docker.
+# Si no existe (por ejemplo, si pruebas tu código fuera de Docker), usará SQLite como respaldo.
+SQLALCHEMY_DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./inventario.db")
 
-# Engine: El motor que habla con el archivo .db
-engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False})
+# Condición clave: PostgreSQL y SQLite se inician de forma ligeramente distinta
+if SQLALCHEMY_DATABASE_URL.startswith("sqlite"):
+    # Configuración para SQLite (local)
+    engine = create_engine(
+        SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
+    )
+else:
+    # Configuración para PostgreSQL (microservicio en Docker)
+    engine = create_engine(SQLALCHEMY_DATABASE_URL)
 
 # SessionLocal: La fábrica de conexiones
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
@@ -20,4 +29,3 @@ def get_db():
         yield db
     finally:
         db.close()
-        
