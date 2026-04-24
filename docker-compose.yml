@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  # Contenedor de la Base de Datos del Inventario
+  inventario_db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secretpassword
+      POSTGRES_DB: db_inventario
+    ports:
+      - "5432:5432"
+    volumes:
+      - inventario_data:/var/lib/postgresql/data
+
+  # Contenedor de la API (Tu código FastAPI)
+  inventario_api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # URL de conexión para que FastAPI hable con el contenedor de la BD
+      - DATABASE_URL=postgresql://admin:secretpassword@inventario_db:5432/db_inventario
+    depends_on:
+      - inventario_db
+    # Útil para el desarrollo: los cambios en el código se reflejan sin reconstruir
+    volumes:
+      - .:/app
+
+volumes:
+  # Volumen persistente para no perder los datos de la base de datos al apagar el contenedor
+  inventario_data:
